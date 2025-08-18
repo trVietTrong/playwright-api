@@ -1,5 +1,5 @@
 # Base image đã có Python + Playwright + Chromium
-FROM mcr.microsoft.com/playwright/python:v1.48.0-jammy
+FROM mcr.microsoft.com/playwright/python:v1.54.0-jammy
 
 WORKDIR /app
 
