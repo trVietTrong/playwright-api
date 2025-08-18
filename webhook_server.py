@@ -127,4 +127,9 @@ def webhook():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8765)
+    try:
+        app.run(host="0.0.0.0", port=8765)
+    except Exception as e:
+        with open("error.log", "w") as f:
+            f.write(str(e))
+
