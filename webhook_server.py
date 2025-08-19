@@ -35,10 +35,12 @@ def autofill_order(data):
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        context = browser.new_context(storage_state="auth.json")
-        page = context.new_page()
+        # context = browser.new_context(storage_state="auth.json")
+        # page = context.new_page()
 
-        page.goto("https://transport-dev.sonthanh.net.vn/")
+        page = browser.new_page()
+
+        page.goto("https://transport.sonthanh.net.vn/")
 
         # Đăng nhập
         page.fill('input[placeholder="Tên đăng nhập"]', USERNAME)
@@ -53,10 +55,18 @@ def autofill_order(data):
 
         page.click("body")
 
+        # Sau khi search
         page.fill('input[placeholder="Tìm kiếm theo mã đơn hàng"]', ma_b)
         page.press('input[placeholder="Tìm kiếm theo mã đơn hàng"]', "Enter")
 
-        page.locator(f'td.text-blue-500:has-text("{ma_b}")').click()
+        cells = page.locator("td.text-blue-500")
+        count = cells.count()
+        print("Found:", count)
+        for i in range(count):
+            print(i, cells.nth(i).inner_text())
+
+        locator = page.locator(f'td:text-matches("#{ma_b}.*")')
+        locator.first.click()
 
         page.locator("p.normal-tab", has_text="Thu - Chi").click()
         page.get_by_role("button", name="Chỉnh sửa chi phí").click()
@@ -94,6 +104,8 @@ def autofill_order(data):
         page.locator("button", has_text="Cập nhật").click()
         page.wait_for_timeout(3000)
 
+        print(page.url)
+
         # Gọi lại Apps Script để đánh dấu done
         if row_index and DONE_URL:
             try:
@@ -127,9 +139,14 @@ def webhook():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
-    try:
-        app.run(host="0.0.0.0", port=8765)
-    except Exception as e:
-        with open("error.log", "w") as f:
-            f.write(str(e))
+    app.run(host="0.0.0.0", port=8765)
+
+
+
+
+    # try:
+    #     app.run(host="0.0.0.0", port=8765)
+    # except Exception as e:
+    #     with open("error.log", "w") as f:
+    #         f.write(str(e))
 
