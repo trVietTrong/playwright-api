@@ -17,8 +17,8 @@ app = Flask(__name__)
 def autofill_order(data):
     row_index = data.get("rowIndex")
     ma_b = data.get("ma_b")
-    tong_tien = data.get("tong_tien")
-    tong_tien_number = int(''.join(filter(str.isdigit, str(tong_tien) or "0")))
+    don_gia_chuyen = data.get("don_gia_chuyen")
+    don_gia_chuyen_number = int(''.join(filter(str.isdigit, str(don_gia_chuyen) or "0")))
 
     phi_luu_ca = data.get("phi_luu_ca", 0)
     phi_luu_ca_number = int(''.join(filter(str.isdigit, str(phi_luu_ca) or "0")))
@@ -31,7 +31,7 @@ def autofill_order(data):
 
     ly_do_phat_sinh = data.get("ly_do_phat_sinh", "")
 
-    print(row_index, ma_b, tong_tien, tong_phi_khac)
+    print(row_index, ma_b, don_gia_chuyen, tong_phi_khac)
     print(tong_phi_khac_number)
     print(data)
     with sync_playwright() as p:
@@ -53,6 +53,7 @@ def autofill_order(data):
 
         page.click("body")
 
+        ma_b = ma_b.strip()
         # Sau khi search
         page.fill('input[placeholder="Tìm kiếm theo mã đơn hàng"]', ma_b)
         page.press('input[placeholder="Tìm kiếm theo mã đơn hàng"]', "Enter")
@@ -73,7 +74,7 @@ def autofill_order(data):
         chi_input = page.locator("tr.table-hover-row", has_text="Cước vận chuyển") \
                         .locator("input[placeholder='Chi bình thường']")
         chi_input.wait_for(timeout=5000)
-        chi_input.fill(str(tong_tien_number))
+        chi_input.fill(str(don_gia_chuyen_number))
 
         # Lưu ca
         luu_ca_input = page.locator("tr.table-hover-row", has_text="Lưu ca xe") \
@@ -118,13 +119,13 @@ def webhook():
     try:
         data = request.get_json()
 
-        if "ma_b" in data and "tong_tien" in data:
+        if "ma_b" in data and "don_gia_chuyen" in data:
             autofill_order(data)
             return jsonify({"status": "success"}), 200
 
         elif "orders" in data:
             for order in data["orders"]:
-                if "ma_b" in order and "tong_tien" in order:
+                if "ma_b" in order and "don_gia_chuyen" in order:
                     autofill_order(order)
                     time.sleep(2)
             return jsonify({"status": "success", "count": len(data["orders"])}), 200
