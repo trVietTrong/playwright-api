@@ -26,18 +26,16 @@ def autofill_order(data):
     phi_rot_diem = data.get("phi_rot_diem", 0)
     phi_rot_diem_number = int(''.join(filter(str.isdigit, str(phi_rot_diem) or "0")))
 
-    phi_khac = data.get("phi_khac", "")
-    phi_khac_number = int(''.join(filter(str.isdigit, str(phi_khac) or "0")))
+    tong_phi_khac = data.get("tong_phi_khac", 0)
+    tong_phi_khac_number = int(''.join(filter(str.isdigit, str(tong_phi_khac) or "0")))
 
     ly_do_phat_sinh = data.get("ly_do_phat_sinh", "")
 
-    print(row_index, ma_b, tong_tien)
-
+    print(row_index, ma_b, tong_tien, tong_phi_khac)
+    print(tong_phi_khac_number)
+    print(data)
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        # context = browser.new_context(storage_state="auth.json")
-        # page = context.new_page()
-
         page = browser.new_page()
 
         page.goto("https://transport.sonthanh.net.vn/")
@@ -89,15 +87,14 @@ def autofill_order(data):
         rot_diem_input.wait_for(timeout=5000)
         rot_diem_input.fill(str(phi_rot_diem_number or "0"))
 
-        # Phí khác
-        phi_khac_input = page.locator("tr.table-hover-row", has_text="Phí khác") \
-                             .locator("input[placeholder='Chi bình thường']")
-        phi_khac_input.wait_for(timeout=5000)
-        phi_khac_input.fill(str(phi_khac_number))
+        # Tổng phí khác
+        tong_phi_khac_input = page.locator("tr.table-hover-row", has_text="Phí khác") \
+                                  .locator("input[placeholder='Chi bình thường']")
+        tong_phi_khac_input.wait_for(timeout=5000)
+        tong_phi_khac_input.fill(str(tong_phi_khac_number))
 
-        # Ghi chú cho phí khác
         ghi_chu_input = page.locator("tr.table-hover-row", has_text="Phí khác") \
-                             .locator('input[placeholder="Ghi chú"]')
+            .locator('input[placeholder="Ghi chú"]')
         ghi_chu_input.wait_for(timeout=5000)
         ghi_chu_input.fill(ly_do_phat_sinh)
 
@@ -140,13 +137,3 @@ def webhook():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8765)
-
-
-
-
-    # try:
-    #     app.run(host="0.0.0.0", port=8765)
-    # except Exception as e:
-    #     with open("error.log", "w") as f:
-    #         f.write(str(e))
-
