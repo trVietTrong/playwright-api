@@ -16,7 +16,7 @@ app = Flask(__name__)
 
 def autofill_order(data):
     row_index = data.get("rowIndex")
-    ma_b = data.get("ma_b")
+    ma_b = str(data.get("ma_b", "")).strip()
     don_gia_chuyen = data.get("don_gia_chuyen")
     don_gia_chuyen_number = int(''.join(filter(str.isdigit, str(don_gia_chuyen) or "0")))
 
@@ -26,14 +26,34 @@ def autofill_order(data):
     phi_rot_diem = data.get("phi_rot_diem", 0)
     phi_rot_diem_number = int(''.join(filter(str.isdigit, str(phi_rot_diem) or "0")))
 
-    tong_phi_khac = data.get("tong_phi_khac", 0)
-    tong_phi_khac_number = int(''.join(filter(str.isdigit, str(tong_phi_khac) or "0")))
+    #___________________________________________]
+    ve_bp_tan_thanh = data.get("ve_bp_tan_thanh", 0)
+    ve_bp_tan_thanh_number = int(''.join(filter(str.isdigit, str(ve_bp_tan_thanh) or "0")))
+
+    ve_bp_huu_nghi = data.get("ve_bp_huu_nghi", 0)
+    ve_bp_huu_nghi_number = int(''.join(filter(str.isdigit, str(ve_bp_huu_nghi) or "0")))
+
+    ve_viettel = data.get("ve_viettel", 0)
+    ve_viettel_number = int(''.join(filter(str.isdigit, str(ve_viettel) or "0")))
+
+    ve_bai_tq = data.get("ve_bai_tq", 0)
+    ve_bai_tq_number = int(''.join(filter(str.isdigit, str(ve_bai_tq) or "0")))
+
+    can_xe_rong = data.get("can_xe_rong", 0)
+    can_xe_rong_number = int(''.join(filter(str.isdigit, str(can_xe_rong) or "0")))
+
+    phi_keo_hang = data.get("phi_keo_hang", 0)
+    phi_keo_hang_number = int(''.join(filter(str.isdigit, str(phi_keo_hang) or "0")))
+
+    #___________________________________________________________________
+
+
+
+    phi_khac = data.get("phi_khac", 0)
+    phi_khac_number = int(''.join(filter(str.isdigit, str(phi_khac) or "0")))
 
     ly_do_phat_sinh = data.get("ly_do_phat_sinh", "")
 
-    print(row_index, ma_b, don_gia_chuyen, tong_phi_khac)
-    print(tong_phi_khac_number)
-    print(data)
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
@@ -48,9 +68,12 @@ def autofill_order(data):
         page.wait_for_load_state("networkidle")
         page.locator("div.toggle-icon-container svg").click()
 
+        time.sleep(1)
         page.locator("p.w-full.whitespace-nowrap", has_text="Đơn hàng").first.click()
+        time.sleep(1)
         page.locator("p.w-full.py-1.whitespace-nowrap", has_text="Danh sách đơn hàng").click()
 
+        time.sleep(1)
         page.click("body")
 
         ma_b = ma_b.strip()
@@ -64,7 +87,8 @@ def autofill_order(data):
         for i in range(count):
             print(i, cells.nth(i).inner_text())
 
-        locator = page.locator(f'td:text-matches("#{ma_b}.*")')
+        locator = page.locator("td.whitespace-nowrap", has_text=ma_b)
+        locator.first.wait_for(state="visible")
         locator.first.click()
 
         page.locator("p.normal-tab", has_text="Thu - Chi").click()
@@ -88,12 +112,52 @@ def autofill_order(data):
         rot_diem_input.wait_for(timeout=5000)
         rot_diem_input.fill(str(phi_rot_diem_number or "0"))
 
-        # Tổng phí khác
-        tong_phi_khac_input = page.locator("tr.table-hover-row", has_text="Phí khác") \
-                                  .locator("input[placeholder='Chi bình thường']")
-        tong_phi_khac_input.wait_for(timeout=5000)
-        tong_phi_khac_input.fill(str(tong_phi_khac_number))
 
+        # Tan Thanh
+        ve_bp_tan_thanh_input = page.locator("tr.table-hover-row", has_text="Biên phòng Tân Thanh") \
+            .locator("input[placeholder='Chi bình thường']")
+        ve_bp_tan_thanh_input.wait_for(timeout=5000)
+        ve_bp_tan_thanh_input.fill(str(ve_bp_tan_thanh_number or "0"))
+
+
+        # Huu Nghi
+        ve_bp_huu_nghi_input = page.locator("tr.table-hover-row", has_text="Biên phòng Hữu Nghị") \
+            .locator("input[placeholder='Chi bình thường']")
+        ve_bp_huu_nghi_input.wait_for(timeout=5000)
+        ve_bp_huu_nghi_input.fill(str(ve_bp_huu_nghi_number or "0"))
+
+        # Viettel
+        ve_viettel_input = page.locator("tr.table-hover-row", has_text="Vé bãi Viettel") \
+            .locator("input[placeholder='Chi bình thường']")
+        ve_viettel_input.wait_for(timeout=5000)
+        ve_viettel_input.fill(str(ve_viettel_number or "0"))
+
+        # Bai TQ
+        ve_bai_tq_input = page.locator("tr.table-hover-row", has_text="Vé bãi Trung Quốc") \
+            .locator("input[placeholder='Chi bình thường']")
+        ve_bai_tq_input.wait_for(timeout=5000)
+        ve_bai_tq_input.fill(str(ve_bai_tq_number or "0"))
+
+        # Can xe rong
+        can_xe_rong_input = page.locator("tr.table-hover-row", has_text="Cân xe rỗng") \
+            .locator("input[placeholder='Chi bình thường']")
+        can_xe_rong_input.wait_for(timeout=5000)
+        can_xe_rong_input.fill(str(can_xe_rong_number or "0"))
+
+        # Phi keo hang
+        phi_keo_hang_input = page.locator("tr.table-hover-row", has_text="Phí kéo hàng") \
+            .locator("input[placeholder='Chi bình thường']")
+        phi_keo_hang_input.wait_for(timeout=5000)
+        phi_keo_hang_input.fill(str(phi_keo_hang_number or "0"))
+
+
+        #  phí khác
+        phi_khac_input = page.locator("tr.table-hover-row", has_text="Phí khác") \
+                                  .locator("input[placeholder='Chi bình thường']")
+        phi_khac_input.wait_for(timeout=5000)
+        phi_khac_input.fill(str(phi_khac_number))
+
+        # Ghi chu
         ghi_chu_input = page.locator("tr.table-hover-row", has_text="Phí khác") \
             .locator('input[placeholder="Ghi chú"]')
         ghi_chu_input.wait_for(timeout=5000)
