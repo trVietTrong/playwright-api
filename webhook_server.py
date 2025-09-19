@@ -68,12 +68,11 @@ def autofill_order(data):
         page.wait_for_load_state("networkidle")
         page.locator("div.toggle-icon-container svg").click()
 
-        time.sleep(1)
+
         page.locator("p.w-full.whitespace-nowrap", has_text="Đơn hàng").first.click()
-        time.sleep(1)
+
         page.locator("p.w-full.py-1.whitespace-nowrap", has_text="Danh sách đơn hàng").click()
 
-        time.sleep(1)
         page.click("body")
 
         ma_b = ma_b.strip()
